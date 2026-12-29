@@ -4,13 +4,32 @@
  * - 1 ou 2 équipes : zones l'une au-dessus de l'autre
  * - 3 ou 4 : grille de deux colonnes
  * - au-delà : liste défilante
+ * Téléphone couché : jusqu'à 4 zones côte à côte, puis une liste sur deux colonnes.
+ * Tablette : jusqu'à 8 zones, en grille.
  */
-export type BoardLayout<T> = { kind: 'tiles'; rows: T[][] } | { kind: 'list'; items: T[] };
+export type BoardLayout<T> = { kind: 'tiles' | 'list'; rows: T[][] };
 
-export const MAX_TILES = 4;
+export interface BoardShape {
+  /** Plus large que haut. */
+  wide: boolean;
+  tablet: boolean;
+}
 
-export function boardLayout<T>(items: readonly T[]): BoardLayout<T> {
-  if (items.length > MAX_TILES) return { kind: 'list', items: [...items] };
-  if (items.length <= 2) return { kind: 'tiles', rows: items.map(item => [item]) };
-  return { kind: 'tiles', rows: [items.slice(0, 2), items.slice(2)] };
+const UPRIGHT: BoardShape = { wide: false, tablet: false };
+
+/** Au-delà, les zones deviendraient trop petites : on passe à la liste. */
+export const maxTiles = ({ tablet }: BoardShape) => (tablet ? 8 : 4);
+
+const chunk = <T>(items: readonly T[], size: number): T[][] =>
+  Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
+
+function tileColumns(count: number, { wide, tablet }: BoardShape): number {
+  if (!wide) return count <= 2 ? 1 : 2;
+  // Une tablette couchée a la hauteur de deux rangs.
+  return tablet && count > 3 ? Math.ceil(count / 2) : 4;
+}
+
+export function boardLayout<T>(items: readonly T[], shape = UPRIGHT): BoardLayout<T> {
+  if (items.length > maxTiles(shape)) return { kind: 'list', rows: chunk(items, shape.wide || shape.tablet ? 2 : 1) };
+  return { kind: 'tiles', rows: chunk(items, tileColumns(items.length, shape)) };
 }

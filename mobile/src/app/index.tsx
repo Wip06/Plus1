@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,6 +18,7 @@ import { NewCounterSheet } from '../ui/NewCounterSheet';
 import { Screen } from '../ui/Screen';
 import { formatClock } from '../ui/TimerPanel';
 import { RADIUS, usePalette } from '../ui/theme';
+import { useLayout } from '../ui/useLayout';
 
 /** Cartes animées avant que la liste ait dit lesquelles se voient. */
 const FIRST_VISIBLE = 8;
@@ -28,6 +29,9 @@ const MODE_BADGES: Record<GameMode, string> = t.modeBadges;
 export default function HomeScreen() {
   const p = usePalette();
   const insets = useSafeAreaInsets();
+  const { lying, tablet } = useLayout();
+  const { width } = useWindowDimensions();
+  const columns = tablet && width >= 1000 ? 3 : lying || tablet ? 2 : 1;
   const { counters } = useAppData();
   const [creating, setCreating] = useState(false);
   // Seules les cartes visibles sont animées : une longue liste ne coûte pas plus cher qu'une courte.
@@ -40,7 +44,7 @@ export default function HomeScreen() {
 
   return (
     <Screen edges={['top', 'left', 'right']}>
-      <View style={styles.header}>
+      <View style={[styles.header, lying && styles.headerWide]}>
         <View style={styles.headerText}>
           <Text accessibilityRole="header" style={[styles.title, { color: p.textStrong }]}>
             +1
@@ -54,10 +58,16 @@ export default function HomeScreen() {
       </View>
 
       <FlatList
+        // Changer le nombre de colonnes demande une nouvelle liste.
+        key={columns}
+        numColumns={columns}
+        columnWrapperStyle={columns > 1 && styles.pair}
         data={counters}
         keyExtractor={counter => counter.id}
         renderItem={({ item, index }) => (
-          <CounterRow counter={item} alive={visible ? visible.has(item.id) : index < FIRST_VISIBLE} onOpen={() => open(item.id)} />
+          <View style={columns > 1 && [styles.cell, { width: `${100 / columns}%` }]}>
+            <CounterRow counter={item} alive={visible ? visible.has(item.id) : index < FIRST_VISIBLE} onOpen={() => open(item.id)} />
+          </View>
         )}
         extraData={visible}
         onViewableItemsChanged={onViewable}
@@ -73,7 +83,7 @@ export default function HomeScreen() {
           onPress={() => setCreating(true)}
           style={({ pressed }) => [
             styles.fab,
-            { bottom: insets.bottom + 20, backgroundColor: p.primary },
+            { bottom: insets.bottom + 20, right: insets.right + 20, backgroundColor: p.primary },
             pressed && styles.pressed,
           ]}
         >
@@ -218,10 +228,13 @@ function EmptyState({ onCreate }: { onCreate: () => void }) {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 20, paddingRight: 12, paddingVertical: 12 },
+  headerWide: { paddingVertical: 4 },
   headerText: { flex: 1 },
   title: { fontSize: 34, fontWeight: '800', letterSpacing: -0.5 },
   tagline: { fontSize: 14, fontWeight: '600' },
   list: { paddingHorizontal: 16, gap: 12 },
+  pair: { marginHorizontal: -6 },
+  cell: { paddingHorizontal: 6 },
   row: { borderRadius: RADIUS.md, borderWidth: 1, borderLeftWidth: 6, padding: 16, gap: 10 },
   rowHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rowTitle: { flex: 1, fontSize: 18, fontWeight: '700' },
@@ -237,7 +250,6 @@ const styles = StyleSheet.create({
   deleteText: { fontSize: 13, fontWeight: '700' },
   fab: {
     position: 'absolute',
-    right: 20,
     width: 64,
     height: 64,
     borderRadius: 32,

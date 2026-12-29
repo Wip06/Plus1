@@ -10,7 +10,10 @@ import { Icon } from './Icon';
 import { MaterialView, type Pulse } from './MaterialView';
 import { seedOf } from './random';
 import { RADIUS, useActiveMaterial, usePalette } from './theme';
+import { useLayout } from './useLayout';
 
+/** Petit côté d'une grande zone de téléphone, pour laquelle les motifs sont dessinés. */
+const ZONE_SIDE = 340;
 /** Distance de glissement vers le bas qui retire un point. */
 const SWIPE_DISTANCE = 40;
 /** Glissement vers la gauche qui propose de supprimer l'équipe (au plus 40 % de la zone). */
@@ -60,10 +63,14 @@ export function TeamZone(props: TeamZoneProps) {
     const { width, height } = event.nativeEvent.layout;
     setSize({ width, height });
   };
-  const fontSize = tile ? Math.max(40, Math.min(size.height * 0.42, size.width * 0.4, 150)) : 40;
+  // Sur tablette, les motifs, les coins et les textes grandissent avec la zone.
+  const { tablet } = useLayout();
+  const scale = tile && tablet && size.width ? Math.min(Math.max(Math.min(size.width, size.height) / ZONE_SIDE, 1), 2.2) : 1;
+  const rounded = { borderRadius: RADIUS.lg * scale };
+  const fontSize = tile ? Math.max(40, Math.min(size.height * 0.42, size.width * 0.4, 150 * scale)) : 40;
 
   // Le score « rebondit » quand il change.
-  const scale = useSharedValue(1);
+  const bounce = useSharedValue(1);
   const drag = useSharedValue(0);
   const previousValue = useRef(value);
   // La matière réagit à l'endroit du doigt, ou au centre quand le score change autrement.
@@ -81,12 +88,12 @@ export function TeamZone(props: TeamZoneProps) {
     // Un toucher a déjà lancé son onde, sans attendre le nouveau score.
     if (!tapped.current) startPulse(size.width / 2, size.height / 2);
     tapped.current = false;
-    scale.value = withSequence(withTiming(1.12, { duration: 80 }), withTiming(1, { duration: 110 }));
+    bounce.value = withSequence(withTiming(1.12, { duration: 80 }), withTiming(1, { duration: 110 }));
     // La taille et la matière ne relancent pas l'effet : seul un nouveau score compte.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, scale]);
+  }, [value, bounce]);
   const valueStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: drag.value }, { scale: scale.value }],
+    transform: [{ translateY: drag.value }, { scale: bounce.value }],
   }));
 
   const tap = useTapGesture({
@@ -157,7 +164,7 @@ export function TeamZone(props: TeamZoneProps) {
       hitSlop={8}
       style={[styles.chip, { backgroundColor: veil }]}
     >
-      <Text style={[styles.chipText, { color: ink }]} numberOfLines={1}>
+      <Text style={[styles.chipText, scale > 1 && styles.chipTextLarge, { color: ink }]} numberOfLines={1}>
         {team.name || t.defaults.unnamed}
       </Text>
       <Icon name="pencil" size={13} color={ink} />
@@ -167,7 +174,7 @@ export function TeamZone(props: TeamZoneProps) {
   const badgeView = badge && (
     <View style={[styles.badge, { backgroundColor: p.surface }]} pointerEvents="none">
       <Icon name="crown" size={13} color={p.textStrong} />
-      <Text style={[styles.badgeText, { color: p.textStrong }]}>{badge}</Text>
+      <Text style={[styles.badgeText, scale > 1 && styles.badgeTextLarge, { color: p.textStrong }]}>{badge}</Text>
     </View>
   );
 
@@ -196,15 +203,15 @@ export function TeamZone(props: TeamZoneProps) {
   return (
     <View
       testID={`zone-${team.id}`}
-      style={[tile ? styles.tileFrame : styles.rowFrame, { borderColor: isWinner ? p.gold : 'transparent' }, flipped && styles.flipped]}
+      style={[tile ? styles.tileFrame : styles.rowFrame, { borderRadius: rounded.borderRadius + 4 }, { borderColor: isWinner ? p.gold : 'transparent' }, flipped && styles.flipped]}
     >
-      <Animated.View style={[styles.deleteLayer, { backgroundColor: p.danger }, revealStyle]} pointerEvents="none">
+      <Animated.View style={[styles.deleteLayer, rounded, { backgroundColor: p.danger }, revealStyle]} pointerEvents="none">
         <Icon name="trash" color={p.dangerContrast} />
         <Text style={[styles.deleteText, { color: p.dangerContrast }]}>{t.common.delete}</Text>
       </Animated.View>
-      <Animated.View style={[styles.zone, { backgroundColor: team.color }, slideStyle]} onLayout={onLayout}>
+      <Animated.View style={[styles.zone, rounded, { backgroundColor: team.color }, slideStyle]} onLayout={onLayout}>
         {materialId && (
-          <MaterialView id={materialId} kind="zone" {...size} color={team.color} seed={(seedOf(team.id) % 97) / 7} pulse={pulse} />
+          <MaterialView id={materialId} kind="zone" {...size} scale={scale} color={team.color} seed={(seedOf(team.id) % 97) / 7} pulse={pulse} />
         )}
         <GestureDetector gesture={gesture}>
           <View
@@ -241,7 +248,7 @@ export function TeamZone(props: TeamZoneProps) {
         </GestureDetector>
 
         {tile ? (
-          <View style={styles.tileOverlay} pointerEvents="box-none">
+          <View style={[styles.tileOverlay, { padding: 10 * scale }]} pointerEvents="box-none">
             <View style={styles.tileTop} pointerEvents="box-none">
               {nameChip}
               {badgeView}
@@ -306,6 +313,8 @@ const styles = StyleSheet.create({
   rowMeta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999 },
   chipText: { flexShrink: 1, fontSize: 16, fontWeight: '700' },
+  chipTextLarge: { fontSize: 21 },
+  badgeTextLarge: { fontSize: 14 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   badgeText: { fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
   detail: { fontSize: 14, fontWeight: '700' },

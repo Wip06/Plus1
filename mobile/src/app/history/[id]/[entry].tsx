@@ -19,6 +19,7 @@ import { ResultSheet } from '../../../ui/ResultSheet';
 import { RoundTable } from '../../../ui/RoundTable';
 import { Header, Screen } from '../../../ui/Screen';
 import { RADIUS, usePalette } from '../../../ui/theme';
+import { useLayout } from '../../../ui/useLayout';
 
 /** Détail d'une partie terminée : une carte par équipe, comme pendant la partie. */
 export default function HistoryEntryScreen() {
@@ -27,6 +28,7 @@ export default function HistoryEntryScreen() {
   const counter = useAppData().counters.find(c => c.id === id);
   const entry = counter?.history?.[Number(index)];
   const [sharing, setSharing] = useState(false);
+  const { lying, tablet } = useLayout();
 
   if (!counter || !entry) {
     return (
@@ -59,7 +61,7 @@ export default function HistoryEntryScreen() {
           {ranked.map((s, i) => {
             const ink = prefersDarkText(s.color) ? p.inkDark : '#ffffff';
             return (
-              <View key={i} style={styles.cell}>
+              <View key={i} style={[styles.cell, (lying || tablet) && styles.cellWide]}>
                 <View
                   style={[
                     styles.card,
@@ -106,11 +108,12 @@ export default function HistoryEntryScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, gap: 8 },
+  content: { padding: 16, gap: 8, width: '100%', maxWidth: 900, alignSelf: 'center' },
   meta: { fontSize: 14 },
   verdict: { fontSize: 18, fontWeight: '700', marginBottom: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
   cell: { width: '50%', padding: 6 },
+  cellWide: { width: '25%' },
   card: { borderRadius: RADIUS.md, borderWidth: 2, borderTopWidth: 6, padding: 12, gap: 10 },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rank: { fontSize: 12, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden' },

@@ -1,6 +1,6 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
-import { Dimensions } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import { dartAt, RINGS, SECTORS } from '../src/core/darts';
 import { createItem, getAppData, restoreBackup, setTargetScore } from '../src/state/appData';
@@ -39,15 +39,22 @@ describe('cible', () => {
 });
 
 describe('saisie sur la cible', () => {
-  const { width, height } = Dimensions.get('window');
-  const size = Math.min(width - 40, height * 0.42);
+  const phone = Dimensions.get('window');
+  afterEach(() => act(() => Dimensions.set({ window: phone, screen: phone })));
+
   const hit = async ([x, y]: readonly [number, number]) => {
+    const size: number = StyleSheet.flatten(screen.getByTestId('dartboard').parent!.props.style).width;
     const nativeEvent = { locationX: (x / 1.2 / 2 + 0.5) * size, locationY: (y / 1.2 / 2 + 0.5) * size };
     await fireEvent(screen.getByTestId('dartboard'), 'responderGrant', { nativeEvent });
     await fireEvent(screen.getByTestId('dartboard'), 'responderRelease', { nativeEvent });
   };
 
-  it('additionne trois fléchettes par joueur et enregistre la manche', async () => {
+  it.each([
+    ['téléphone', 402, 874],
+    ['téléphone couché', 874, 402],
+    ['tablette', 834, 1194],
+  ])('additionne trois fléchettes par joueur et enregistre la manche : %s', async (_, width, height) => {
+    Dimensions.set({ window: { ...phone, width, height }, screen: { ...phone, width, height } });
     const id = createItem('score', '', '', 'darts');
     setTargetScore(id, '180');
     await renderRouter('src/app', { initialUrl: `/counter/${id}` });

@@ -10,7 +10,7 @@ import type { ThemeId } from './shared';
 export const MATERIAL_IDS = [
   'soie', 'aurore', 'encre', 'kintsugi', 'opale', 'abysses', 'braise',
   'cosmos', 'neon', 'mercure', 'velours', 'sakura', 'brume',
-  'manga', 'village', 'tokyo', 'pixel',
+  'manga', 'village', 'viking', 'tokyo', 'pixel',
 ] as const;
 export type MaterialId = (typeof MATERIAL_IDS)[number];
 
@@ -48,6 +48,7 @@ export const MATERIALS: Record<MaterialId, Material> = {
   brume: { quality: 0.6, ink: '#33231a', halo: WHITE, font: font('Baskerville', 'serif', '700') },
   manga: { quality: 0.8, ink: '#17151c', halo: WHITE, font: font('Avenir Next Condensed', 'sans-serif-condensed', '700') },
   village: { quality: 0.6, ink: '#ffffff', halo: 'rgba(20, 24, 40, 0.95)', font: font('Avenir Next Condensed', 'sans-serif-condensed', '700') },
+  viking: { quality: 0.7, ink: '#fff4de', halo: 'rgba(12, 8, 10, 0.95)', font: font('Copperplate', 'serif', '700') },
   tokyo: { quality: 0.7, ...LIGHT, font: font('DIN Condensed', 'sans-serif-condensed', '700') },
   pixel: { quality: 0.8, ...LIGHT, font: font('Menlo', 'monospace', '700') },
 };

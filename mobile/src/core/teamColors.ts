@@ -85,6 +85,12 @@ export const MOBILE_TEAM_COLORS: Partial<Record<ThemeId, readonly string[]>> = {
     '#3f9a62', '#2f9a97', '#4aa3d8', '#4668c8',
     '#7d5cc4', '#b04f9e', '#e8748c', '#b59a78',
   ],
+  // Voiles teintes : garance, ocre, guède, et la laine brute en neutre.
+  viking: [
+    '#c9372c', '#dc6b26', '#d99a24', '#86993a',
+    '#2f8a5c', '#218a8c', '#4a9bc9', '#3560b8',
+    '#6f50b5', '#a83f92', '#d65f80', '#8f8577',
+  ],
   tokyo: [
     '#ff4d62', '#ff8a3d', '#ffd84d', '#9cf05a',
     '#36e6a0', '#35dcec', '#4da6ff', '#5b7bff',

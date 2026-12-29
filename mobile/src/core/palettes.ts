@@ -172,6 +172,12 @@ export const PALETTES: Record<ThemeId, Palette> = {
     primary: '#c2461a', primaryContrast: '#ffffff', danger: '#b3261e', dangerContrast: '#ffffff',
     gold: '#c98a10', inkDark: '#14212c', overlay: 'rgba(15, 33, 48, 0.4)', art1: '#e8763a', art3: '#3f9a52',
   },
+  viking: {
+    dark: true, bg1: '#101a26', bg2: '#0a111a', surface: '#1d2a39', border: '#3b4c5e',
+    text: '#e6e4da', textStrong: '#fff8ea', textMuted: '#a5b1bb',
+    primary: '#e9b44c', primaryContrast: '#291a05', danger: '#f0705c', dangerContrast: '#2a0a05',
+    gold: '#f0c463', inkDark: '#101a26', overlay: 'rgba(5, 9, 14, 0.65)', art1: '#4a9bc9', art3: '#e9b44c',
+  },
   tokyo: {
     dark: true, bg1: '#0c0c1c', bg2: '#070712', surface: '#1b1b36', border: '#36365f',
     text: '#e4e4fa', textStrong: '#ffffff', textMuted: '#a4a4cc',

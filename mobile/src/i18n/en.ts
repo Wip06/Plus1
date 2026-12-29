@@ -37,6 +37,7 @@ const themes: Record<ThemeId, ThemeText> = {
   brume: { name: 'Mist', mood: 'Hills at golden hour. Light theme.' },
   manga: { name: 'Manga', mood: 'Halftone dots and speed lines. Light theme.' },
   village: { name: 'Village', mood: 'Colorful roofs below the cliff, in full sun. Light theme.' },
+  viking: { name: 'Viking', mood: 'A longship in the fjord, lightning and runes.' },
   tokyo: { name: 'Tokyo', mood: 'The city at night, in the rain and neon signs.' },
   pixel: { name: 'Pixel', mood: 'Hearts, gems and potions from old video games.' },
 };
@@ -365,7 +366,7 @@ export const en: Messages = {
     locked: 'locked',
     lead: 'An animated scene behind every screen and a finish on the team areas: the theme shows during the game too.',
     perks: [
-      '17 living themes that react to your touch: Silk, Kintsugi, Aurora, Village, Tokyo, Manga and many more.',
+      '18 living themes that react to your touch: Silk, Kintsugi, Aurora, Village, Tokyo, Viking and many more.',
       'One purchase, for good. No subscription.',
       'Get it back on your other devices with “Restore purchases”.',
       'With this purchase, you also support my work on +1.',

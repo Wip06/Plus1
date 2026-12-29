@@ -8,6 +8,7 @@ import type { TimerCounter } from '../core/shared';
 import { loadCountdown, toggleCountdown, useCountdown } from '../state/countdown';
 import { Button } from './Button';
 import { usePalette } from './theme';
+import { useLayout } from './useLayout';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -41,10 +42,11 @@ export function TimerPanel({ counter, compact }: { counter: TimerCounter; compac
   }, [offset, ratio, running]);
   const animatedProps = useAnimatedProps(() => ({ strokeDashoffset: offset.value }));
 
-  const size = compact ? 150 : 280;
+  const { lying, wide, tablet } = useLayout();
+  const size = compact ? (tablet ? 220 : 150) : tablet ? 420 : lying ? 230 : 280;
 
   return (
-    <View style={[styles.panel, compact ? styles.compact : styles.full]}>
+    <View style={[styles.panel, compact ? styles.compact : styles.full, wide && (compact ? styles.compactWide : styles.fullWide)]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={(running ? t.timer.pauseLabel : t.timer.startLabel)(formatClock(remaining))}
@@ -67,10 +69,10 @@ export function TimerPanel({ counter, compact }: { counter: TimerCounter; compac
           />
         </Svg>
         <View style={styles.label} pointerEvents="none">
-          <Text style={[styles.time, { color: p.textStrong, fontSize: compact ? 34 : 60 }]}>{formatClock(remaining)}</Text>
+          <Text style={[styles.time, { color: p.textStrong, fontSize: compact ? (tablet ? 50 : 34) : tablet ? 92 : 60 }]}>{formatClock(remaining)}</Text>
         </View>
       </Pressable>
-      <View style={compact ? styles.controlsColumn : styles.controlsRow}>
+      <View style={compact || wide ? styles.controlsColumn : styles.controlsRow}>
         <Button label={running ? t.timer.pause : t.timer.start} onPress={toggleCountdown} style={styles.toggle} />
         <Button label={t.common.reset} icon="reset" variant="ghost" onPress={() => loadCountdown(counter)} />
       </View>
@@ -82,6 +84,9 @@ const styles = StyleSheet.create({
   panel: { alignItems: 'center', justifyContent: 'center' },
   full: { flex: 1, gap: 32 },
   compact: { flexDirection: 'row', gap: 24, paddingVertical: 12 },
+  // Plus large que haut : à gauche des équipes, ou l'anneau à côté de ses commandes.
+  compactWide: { flexDirection: 'column', gap: 12, paddingVertical: 0, paddingHorizontal: 16 },
+  fullWide: { flexDirection: 'row', gap: 48 },
   label: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   time: { fontWeight: '800', fontVariant: ['tabular-nums'] },
   controlsRow: { flexDirection: 'row', gap: 12 },

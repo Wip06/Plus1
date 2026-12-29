@@ -15,6 +15,7 @@ import { columnWidth, signed } from './RoundTable';
 import { Segmented } from './Segmented';
 import { Sheet } from './Sheet';
 import { RADIUS, usePalette } from './theme';
+import { useLayout } from './useLayout';
 
 type RoundKey = Exclude<PadKey, '*'> | 'sign' | 'next';
 
@@ -108,7 +109,8 @@ function Entry({ counter, index, onClose, onSubmit }: Omit<RoundSheetProps, 'rou
   const [darts, setDarts] = useState<Record<string, Dart[]>>({});
   const thrown = darts[activeId] ?? [];
   const window = useWindowDimensions();
-  const boardSize = Math.min(window.width - 40, window.height * 0.42);
+  const { lying } = useLayout();
+  const boardSize = lying ? window.height * 0.66 : Math.min(window.width - 40, window.height * 0.42, 500);
   /** Le score de l'équipe suit ses fléchettes ; sans fléchette, il redevient à saisir. */
   const throwDarts = (next: Dart[]) => {
     setDarts({ ...darts, [activeId]: next });
@@ -127,133 +129,141 @@ function Entry({ counter, index, onClose, onSubmit }: Omit<RoundSheetProps, 'rou
   const label = (key: RoundKey) =>
     ({ erase: t.pad.erase, clear: 'C', sign: '±', '-': '−', next: nextTeam ? t.rounds.next : t.pad.confirm })[key as string] ?? key;
 
-  return (
-    <View style={styles.entry}>
-      <ScrollView
-        ref={strip}
-        horizontal
-        bounces={false}
-        showsHorizontalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.teams}
-        onLayout={event => setAvailable(event.nativeEvent.layout.width)}
-      >
-        {teams.map(team => {
-          const ink = prefersDarkText(team.color) ? p.inkDark : '#ffffff';
-          const input = inputOf(team.id);
-          const active = team.id === activeId;
-          return (
-            <Pressable
-              key={team.id}
-              testID={`round-team-${team.name}`}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              accessibilityLabel={`${team.name}, ${input ? signed(valueOf(team.id)) : t.rounds.toEnter}, ${preview(team.id)}`}
-              onPress={() => activate(team.id)}
-              style={[styles.team, { width, backgroundColor: team.color, borderColor: active ? p.textStrong : team.color }]}
-            >
-              <Text style={[styles.name, { color: ink }]} numberOfLines={1}>
-                {team.name}
-              </Text>
-              <Text style={[styles.value, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit>
-                {/^-?\d+$/.test(input) ? signed(Number(input)) : input ? formatPadInput(input) : '–'}
-              </Text>
-              <Text style={[styles.total, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit>
-                {preview(team.id)}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-      {start === null ? (
-        <Text style={[styles.sum, { color: p.text }]}>
-          {t.rounds.sum(signed(teams.reduce((sum, team) => sum + valueOf(team.id), 0)))}
-        </Text>
-      ) : (
-        <Segmented
-          options={ENTRY_OPTIONS}
-          value={board ? 'board' : 'keypad'}
-          onChange={value => setPref('dartboard', value === 'board')}
+  const closing = (
+    <View style={styles.row}>
+      {index !== null && (
+        <Button
+          label={t.rounds.delete}
+          icon="trash"
+          variant="ghost"
+          style={styles.action}
+          onPress={() => {
+            onSubmit(index, null);
+            onClose();
+          }}
         />
       )}
-      {board && (
-        <>
-          <Dartboard
-            size={boardSize}
-            darts={thrown}
-            enabled={thrown.length < DARTS_PER_TURN}
-            onDart={dart => throwDarts([...thrown, dart])}
-          />
-          <View style={styles.row}>
-            {Array.from({ length: DARTS_PER_TURN }, (_, i) => (
-              <View
-                key={i}
-                accessible
-                accessibilityLabel={t.darts.dart(i + 1, thrown[i]?.label ?? t.darts.toThrow)}
-                style={[styles.slot, { borderColor: thrown[i] ? p.primary : p.border }]}
-              >
-                <Text style={[styles.slotText, { color: thrown[i] ? p.textStrong : p.textMuted }]}>{thrown[i]?.label ?? '–'}</Text>
-              </View>
-            ))}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.darts.remove}
-              accessibilityState={{ disabled: !thrown.length }}
-              disabled={!thrown.length}
-              onPress={() => {
-                haptic.key();
-                throwDarts(thrown.slice(0, -1));
-              }}
-              style={({ pressed }) => [styles.key, { backgroundColor: p.bg1 }, (pressed || !thrown.length) && styles.pressed]}
-            >
-              <Icon name="erase" color={p.textMuted} />
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={label('next')}
-              onPress={() => press('next')}
-              style={({ pressed }) => [styles.key, { backgroundColor: p.primary }, pressed && styles.pressed]}
-            >
-              <Icon name={nextTeam ? 'forward' : 'check'} size={26} color={p.primaryContrast} />
-            </Pressable>
-          </View>
-        </>
-      )}
-      {!board && ROWS.map((row, i) => (
-        <View key={i} style={styles.row}>
-          {row.map(key => (
-            <Pressable
-              key={key}
-              accessibilityRole="button"
-              accessibilityLabel={key === 'sign' ? t.rounds.sign : label(key)}
-              onPress={() => press(key)}
-              style={({ pressed }) => [styles.key, { backgroundColor: key === 'next' ? p.primary : p.bg1 }, pressed && styles.pressed]}
-            >
-              {key === 'erase' ? (
-                <Icon name="erase" color={p.textMuted} />
-              ) : key === 'next' ? (
-                <Icon name={nextTeam ? 'forward' : 'check'} size={26} color={p.primaryContrast} />
-              ) : (
-                <Text style={[styles.keyText, { color: /\d/.test(key) ? p.textStrong : p.primary }]}>{label(key)}</Text>
-              )}
-            </Pressable>
-          ))}
+      <Button label={t.common.cancel} variant="ghost" onPress={onClose} style={index === null ? styles.action : undefined} />
+    </View>
+  );
+  const slots = board && (
+    <View style={styles.row}>
+      {Array.from({ length: DARTS_PER_TURN }, (_, i) => (
+        <View
+          key={i}
+          accessible
+          accessibilityLabel={t.darts.dart(i + 1, thrown[i]?.label ?? t.darts.toThrow)}
+          style={[styles.slot, { borderColor: thrown[i] ? p.primary : p.border }]}
+        >
+          <Text style={[styles.slotText, { color: thrown[i] ? p.textStrong : p.textMuted }]}>{thrown[i]?.label ?? '–'}</Text>
         </View>
       ))}
-      <View style={styles.row}>
-        {index !== null && (
-          <Button
-            label={t.rounds.delete}
-            icon="trash"
-            variant="ghost"
-            style={styles.action}
-            onPress={() => {
-              onSubmit(index, null);
-              onClose();
-            }}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t.darts.remove}
+        accessibilityState={{ disabled: !thrown.length }}
+        disabled={!thrown.length}
+        onPress={() => {
+          haptic.key();
+          throwDarts(thrown.slice(0, -1));
+        }}
+        style={({ pressed }) => [styles.key, { backgroundColor: p.bg1 }, (pressed || !thrown.length) && styles.pressed]}
+      >
+        <Icon name="erase" color={p.textMuted} />
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label('next')}
+        onPress={() => press('next')}
+        style={({ pressed }) => [styles.key, { backgroundColor: p.primary }, pressed && styles.pressed]}
+      >
+        <Icon name={nextTeam ? 'forward' : 'check'} size={26} color={p.primaryContrast} />
+      </Pressable>
+    </View>
+  );
+
+  return (
+    <View style={[styles.entry, lying && styles.wide]}>
+      <View style={[styles.entry, lying && styles.side]}>
+        <ScrollView
+          ref={strip}
+          style={styles.strip}
+          horizontal
+          bounces={false}
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.teams}
+          onLayout={event => setAvailable(event.nativeEvent.layout.width)}
+        >
+          {teams.map(team => {
+            const ink = prefersDarkText(team.color) ? p.inkDark : '#ffffff';
+            const input = inputOf(team.id);
+            const active = team.id === activeId;
+            return (
+              <Pressable
+                key={team.id}
+                testID={`round-team-${team.name}`}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={`${team.name}, ${input ? signed(valueOf(team.id)) : t.rounds.toEnter}, ${preview(team.id)}`}
+                onPress={() => activate(team.id)}
+                style={[styles.team, { width, backgroundColor: team.color, borderColor: active ? p.textStrong : team.color }]}
+              >
+                <Text style={[styles.name, { color: ink }]} numberOfLines={1}>
+                  {team.name}
+                </Text>
+                <Text style={[styles.value, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit>
+                  {/^-?\d+$/.test(input) ? signed(Number(input)) : input ? formatPadInput(input) : '–'}
+                </Text>
+                <Text style={[styles.total, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit>
+                  {preview(team.id)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+        {start === null ? (
+          <Text style={[styles.sum, { color: p.text }]}>
+            {t.rounds.sum(signed(teams.reduce((sum, team) => sum + valueOf(team.id), 0)))}
+          </Text>
+        ) : (
+          <Segmented
+            options={ENTRY_OPTIONS}
+            value={board ? 'board' : 'keypad'}
+            onChange={value => setPref('dartboard', value === 'board')}
           />
         )}
-        <Button label={t.common.cancel} variant="ghost" onPress={onClose} style={index === null ? styles.action : undefined} />
+        {/* Téléphone couché : les scores à gauche, la cible ou le clavier à droite. */}
+        {lying && slots}
+        {lying && closing}
+      </View>
+      <View style={[styles.entry, lying && !board && styles.side]}>
+        {board && (
+          <Dartboard size={boardSize} darts={thrown} enabled={thrown.length < DARTS_PER_TURN} onDart={dart => throwDarts([...thrown, dart])} />
+        )}
+        {!lying && slots}
+        {!board && ROWS.map((row, i) => (
+          <View key={i} style={styles.row}>
+            {row.map(key => (
+              <Pressable
+                key={key}
+                accessibilityRole="button"
+                accessibilityLabel={key === 'sign' ? t.rounds.sign : label(key)}
+                onPress={() => press(key)}
+                style={({ pressed }) => [styles.key, { backgroundColor: key === 'next' ? p.primary : p.bg1 }, pressed && styles.pressed]}
+              >
+                {key === 'erase' ? (
+                  <Icon name="erase" color={p.textMuted} />
+                ) : key === 'next' ? (
+                  <Icon name={nextTeam ? 'forward' : 'check'} size={26} color={p.primaryContrast} />
+                ) : (
+                  <Text style={[styles.keyText, { color: /\d/.test(key) ? p.textStrong : p.primary }]}>{label(key)}</Text>
+                )}
+              </Pressable>
+            ))}
+          </View>
+        ))}
+        {!lying && closing}
       </View>
     </View>
   );
@@ -261,6 +271,9 @@ function Entry({ counter, index, onClose, onSubmit }: Omit<RoundSheetProps, 'rou
 
 const styles = StyleSheet.create({
   entry: { gap: 8 },
+  wide: { flexDirection: 'row', gap: 20 },
+  side: { flex: 1 },
+  strip: { flexGrow: 0 },
   teams: { gap: TILE_GAP },
   team: { alignItems: 'center', gap: 2, paddingVertical: 8, paddingHorizontal: 4, borderRadius: RADIUS.md, borderWidth: 3 },
   name: { fontSize: 15, fontWeight: '700' },

@@ -7,11 +7,13 @@ import { undoLastAction } from '../state/appData';
 import { useUndo } from '../state/undo';
 import { Button } from './Button';
 import { RADIUS, usePalette } from './theme';
+import { useLayout } from './useLayout';
 
-/** Alerte d'annulation, posée par-dessus la barre d'actions pour ne pas masquer les équipes. */
+/** Alerte d'annulation, posée par-dessus la barre d'actions (en haut, téléphone couché) pour ne pas masquer les équipes. */
 export function UndoToast({ counterId }: { counterId: string }) {
   const p = usePalette();
   const insets = useSafeAreaInsets();
+  const { lying, tablet } = useLayout();
   const entry = useUndo();
   if (!entry || entry.counterId !== counterId) return null;
 
@@ -20,12 +22,17 @@ export function UndoToast({ counterId }: { counterId: string }) {
       entering={FadeInDown.duration(180)}
       exiting={FadeOutDown.duration(180)}
       accessibilityLiveRegion="polite"
-      style={[styles.toast, { bottom: insets.bottom + 8, backgroundColor: p.surface, borderColor: p.border }]}
+      style={[
+        styles.toast,
+        lying ? [styles.toastLying, { top: insets.top + 2, left: insets.left + 12, right: insets.right + 12 }] : { bottom: insets.bottom + 8 },
+        tablet && styles.toastTablet,
+        { backgroundColor: p.surface, borderColor: p.border },
+      ]}
     >
       <Text style={[styles.message, { color: p.text }]} numberOfLines={1}>
         {entry.message}
       </Text>
-      <Button label={t.undo.action} variant="secondary" onPress={undoLastAction} />
+      <Button label={t.undo.action} variant="secondary" onPress={undoLastAction} style={lying && styles.actionLying} />
     </Animated.View>
   );
 }
@@ -44,5 +51,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     boxShadow: '0 8px 24px rgba(0, 0, 0, 0.3)',
   },
+  // Pas plus haute que la barre du titre, qu'elle recouvre.
+  toastLying: { paddingVertical: 2 },
+  actionLying: { minHeight: 42 },
+  toastTablet: { left: undefined, right: undefined, width: 560, alignSelf: 'center' },
   message: { flex: 1, fontSize: 15, fontWeight: '600' },
 });

@@ -2,7 +2,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
-import { MAX_TILES } from '../../core/board';
+import { maxTiles } from '../../core/board';
 import { stepOf, targetMessage } from '../../core/options';
 import { currentResult } from '../../core/result';
 import { countdownStart, gameModeOf, roundsOf, shownScore } from '../../core/rounds';
@@ -42,13 +42,14 @@ import { TeamSheet } from '../../ui/TeamSheet';
 import { TimerPanel } from '../../ui/TimerPanel';
 import { UndoToast } from '../../ui/UndoToast';
 import { usePalette } from '../../ui/theme';
+import { useLayout } from '../../ui/useLayout';
 
 /** Durée de fermeture d'un panneau avant de naviguer (iOS refuse deux transitions à la fois). */
 const SHEET_CLOSE_MS = 350;
 /** Laisse voir la remise à zéro avant de demander un avis. */
 const REVIEW_DELAY_MS = 1500;
 
-function hintFor(counter: Counter): string {
+function hintFor(counter: Counter, tiles: number): string {
   if (gameModeOf(counter) === 'rounds') {
     const target = targetScoreOf(counter);
     const hint = roundsOf(counter).length ? t.rounds.hintCorrect : t.rounds.hintStart;
@@ -59,7 +60,7 @@ function hintFor(counter: Counter): string {
   if (counter.mode === 'manual') return `${t.game.hintEnter} · ${remove}`;
   const step = stepOf(counter);
   const tap = counter.mode === 'tennis' ? t.game.hintPoint : t.game.hintTap(step);
-  const minus = counter.teams.length > MAX_TILES ? t.game.hintMinusButton(step) : t.game.hintSwipeDown(step);
+  const minus = counter.teams.length > tiles ? t.game.hintMinusButton(step) : t.game.hintSwipeDown(step);
   return `${tap} · ${minus} · ${remove}`;
 }
 
@@ -68,6 +69,8 @@ export default function CounterScreen() {
   const p = usePalette();
   const data = useAppData();
   const { hints } = usePrefs();
+  const layout = useLayout();
+  const { lying, wide, tablet } = layout;
   const counter = data.counters.find(c => c.id === id);
 
   const [editedTeamId, setEditedTeamId] = useState<string | null>(null);
@@ -204,6 +207,23 @@ export default function CounterScreen() {
   const sheet = gameModeOf(counter) === 'rounds' && hasTeams;
   const rounds = sheet ? roundsOf(counter) : [];
 
+  const actionStyle = lying ? styles.actionWide : styles.action;
+  const actions = (
+    <>
+      {sheet && (
+        <Button label={t.rounds.number(rounds.length + 1)} icon="plus" onPress={() => setEditedRound('new')} style={actionStyle} />
+      )}
+      {/* Sur la feuille, une partie commencée laisse la place à la manche suivante ; l'ajout reste dans les réglages. */}
+      {!rounds.length && (
+        <Button label={t.common.team} icon="plus" variant="secondary" onPress={() => addTeam(counter.id)} style={actionStyle} />
+      )}
+      {hasTeams && (!sheet || rounds.length > 0) && (
+        <Button label={t.common.reset} icon="reset" variant="ghost" onPress={confirmReset} style={actionStyle} />
+      )}
+      {counter.teams.length > 1 && !rounds.length && <IconButton icon="shuffle" label={t.game.draw} onPress={drawStarter} />}
+    </>
+  );
+
   return (
     <Screen>
       <KeepAwake />
@@ -211,6 +231,8 @@ export default function CounterScreen() {
         title={counter.name}
         actions={
           <>
+            {/* Téléphone couché, la hauteur va aux scores : les commandes du bas montent ici. */}
+            {lying && actions}
             {!timer && (
               <IconButton
                 icon="history"
@@ -224,54 +246,48 @@ export default function CounterScreen() {
         }
       />
 
-      {counter.type === 'timer' && <TimerPanel counter={counter} compact={hasTeams} />}
+      <View style={[styles.body, wide && styles.bodyWide]}>
+        {counter.type === 'timer' && <TimerPanel counter={counter} compact={hasTeams} />}
 
-      {sheet && (
-        <View style={styles.sheet}>
-          <RoundTable
-            fill
-            columns={counter.teams.map(team => ({
-              key: team.id,
-              name: team.name,
-              color: team.color,
-              total: shownScore(team.score, countdownStart(counter)),
-              leading: team.id === data.leaders[counter.id],
-            }))}
-            start={countdownStart(counter)}
-            rounds={rounds.map(round => counter.teams.map(team => round[team.id] ?? null))}
-            onPressColumn={setEditedTeamId}
-            onPressRound={setEditedRound}
-          />
-        </View>
-      )}
-
-      {!sheet && (!timer || hasTeams) && (
-        <TeamBoard
-          counter={counter}
-          leaderId={data.leaders[counter.id]}
-          onPress={press}
-          onMinus={minus}
-          onEdit={team => setEditedTeamId(team.id)}
-          onServe={team => toggleServing(counter.id, team.id)}
-          onDelete={team => confirmRemoveTeam(counter.id, team)}
-        />
-      )}
-
-      {hasTeams && hints && <Text style={[styles.hint, { color: p.textMuted }]}>{hintFor(counter)}</Text>}
-
-      <View style={styles.actions}>
         {sheet && (
-          <Button label={t.rounds.number(rounds.length + 1)} icon="plus" onPress={() => setEditedRound('new')} style={styles.action} />
+          <View style={styles.sheet}>
+            <RoundTable
+              fill
+              columns={counter.teams.map(team => ({
+                key: team.id,
+                name: team.name,
+                color: team.color,
+                total: shownScore(team.score, countdownStart(counter)),
+                leading: team.id === data.leaders[counter.id],
+              }))}
+              start={countdownStart(counter)}
+              rounds={rounds.map(round => counter.teams.map(team => round[team.id] ?? null))}
+              onPressColumn={setEditedTeamId}
+              onPressRound={setEditedRound}
+            />
+          </View>
         )}
-        {/* Sur la feuille, une partie commencée laisse la place à la manche suivante ; l'ajout reste dans les réglages. */}
-        {!rounds.length && (
-          <Button label={t.common.team} icon="plus" variant="secondary" onPress={() => addTeam(counter.id)} style={styles.action} />
+
+        {!sheet && (!timer || hasTeams) && (
+          <TeamBoard
+            counter={counter}
+            leaderId={data.leaders[counter.id]}
+            onPress={press}
+            onMinus={minus}
+            onEdit={team => setEditedTeamId(team.id)}
+            onServe={team => toggleServing(counter.id, team.id)}
+            onDelete={team => confirmRemoveTeam(counter.id, team)}
+          />
         )}
-        {hasTeams && (!sheet || rounds.length > 0) && (
-          <Button label={t.common.reset} icon="reset" variant="ghost" onPress={confirmReset} style={styles.action} />
-        )}
-        {counter.teams.length > 1 && !rounds.length && <IconButton icon="shuffle" label={t.game.draw} onPress={drawStarter} />}
       </View>
+
+      {hasTeams && hints && (
+        <Text style={[styles.hint, lying && styles.hintWide, { color: p.textMuted }]} numberOfLines={lying ? 1 : undefined}>
+          {hintFor(counter, maxTiles(layout))}
+        </Text>
+      )}
+
+      {!lying && <View style={[styles.actions, tablet && styles.actionsTablet]}>{actions}</View>}
 
       <UndoToast counterId={counter.id} />
 
@@ -320,9 +336,14 @@ export default function CounterScreen() {
 }
 
 const styles = StyleSheet.create({
+  body: { flex: 1 },
+  bodyWide: { flexDirection: 'row' },
   sheet: { flex: 1, paddingHorizontal: 12 },
   hint: { fontSize: 12, fontWeight: '600', textAlign: 'center', paddingVertical: 6, paddingHorizontal: 12 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingBottom: 8, marginTop: 'auto' },
+  actionsTablet: { width: '100%', maxWidth: 640, alignSelf: 'center' },
+  hintWide: { paddingVertical: 2 },
   action: { flex: 1 },
+  actionWide: { minHeight: 42, paddingHorizontal: 14 },
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
 });

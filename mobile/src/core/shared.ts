@@ -27,6 +27,7 @@ const APP_THEMES = [
   { id: 'brume', name: 'Brume', mood: "Des collines à l'heure dorée. Thème clair." },
   { id: 'manga', name: 'Manga', mood: 'Trames de points et lignes de vitesse. Thème clair.' },
   { id: 'village', name: 'Village', mood: 'Des toits colorés au pied de la falaise, en plein soleil. Thème clair.' },
+  { id: 'viking', name: 'Viking', mood: 'Un drakkar dans le fjord, la foudre et les runes.' },
   { id: 'tokyo', name: 'Tokyo', mood: 'La ville la nuit, sous la pluie et les enseignes.' },
   { id: 'pixel', name: 'Pixel', mood: 'Cœurs, gemmes et potions des vieux jeux vidéo.' },
 ] as const;

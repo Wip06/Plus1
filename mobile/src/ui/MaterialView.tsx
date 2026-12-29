@@ -23,6 +23,8 @@ const FRAME_MS = 15;
 /** Le fond, presque caché par les zones, et les cartes de l'accueil, sous un voile, se contentent de moitié moins d'images et de points. */
 const BACK_STEP = 0.03;
 const BACK_QUALITY = 0.7;
+/** Largeur d'un grand téléphone : au-delà, c'est une tablette. */
+const PHONE = 440;
 /** Instant de départ : au tout début, les mouvements sont encore alignés. */
 const START = 20;
 const SPEED = 1.25;
@@ -90,15 +92,20 @@ interface SurfaceProps {
   pulse?: SharedValue<Pulse>;
   /** Dessin économe, pour une surface en partie cachée. */
   calm?: boolean;
+  /** Agrandit les motifs, pour une grande zone de tablette. */
+  scale?: number;
 }
 
-export function MaterialView({ id, kind, calm = kind === 'back', width, height, color = '#000000', seed = 0, pulse }: SurfaceProps) {
+export function MaterialView({ id, kind, calm = kind === 'back', scale = 1, width, height, color = '#000000', seed = 0, pulse }: SurfaceProps) {
   const effect = effectOf(id, kind);
   const live = useIsFocused();
   const moving = useMoving();
   const step = calm ? BACK_STEP : 0;
-  const quality = MATERIALS[id].quality * (calm ? BACK_QUALITY : 1);
-  const unit = useWindowDimensions().width * quality;
+  // Des motifs plus grands ont besoin de moins de points.
+  const quality = (MATERIALS[id].quality * (calm ? BACK_QUALITY : 1)) / Math.sqrt(scale);
+  const screen = useWindowDimensions();
+  // Le petit côté du téléphone : couché, ou sur une tablette, les motifs des zones gardent leur taille. Le fond remplit sa largeur.
+  const unit = (kind === 'back' ? width || screen.width : Math.min(screen.width, screen.height, PHONE) * scale) * quality;
   const w = width * quality;
   const h = height * quality;
   const tint = useMemo(() => rgb(color), [color]);

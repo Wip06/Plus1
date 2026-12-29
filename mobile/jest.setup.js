@@ -56,3 +56,7 @@ jest.mock('react-native-view-shot', () => ({ captureRef: jest.fn(() => Promise.r
 jest.mock('expo-sharing', () => ({ shareAsync: jest.fn(() => Promise.resolve()) }));
 
 require('react-native-gesture-handler/jestSetup');
+
+// La fenêtre simulée par React Native (750 × 1334) passerait pour une tablette : les tests tournent sur un téléphone debout.
+const phone = { width: 402, height: 874, scale: 3, fontScale: 1 };
+require('react-native').Dimensions.set({ window: phone, screen: phone });

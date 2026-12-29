@@ -7,6 +7,7 @@ import { t } from '../i18n';
 import { usePrefs } from '../state/prefs';
 import { TeamZone } from './TeamZone';
 import { usePalette } from './theme';
+import { useLayout } from './useLayout';
 
 interface TeamBoardProps {
   counter: Counter;
@@ -22,6 +23,8 @@ export function TeamBoard({ counter, leaderId, onPress, onMinus, onEdit, onServe
   const p = usePalette();
   // À deux, la zone du haut peut être tournée vers l'adversaire assis en face.
   const faceToFace = usePrefs().faceToFace && counter.teams.length === 2;
+
+  const shape = useLayout();
 
   if (!counter.teams.length) {
     return (
@@ -51,11 +54,22 @@ export function TeamBoard({ counter, leaderId, onPress, onMinus, onEdit, onServe
     />
   );
 
-  const layout = boardLayout(counter.teams);
+  // Face à face, les zones restent l'une au-dessus de l'autre : les deux joueurs se font face de chaque côté du téléphone.
+  const layout = boardLayout(counter.teams, faceToFace ? undefined : shape);
   if (layout.kind === 'list') {
     return (
       <ScrollView style={styles.board} contentContainerStyle={styles.list}>
-        {layout.items.map(team => zone(team, 'row'))}
+        {layout.rows.map(row => (
+          <View key={row[0].id} style={styles.listRow}>
+            {row.map(team => (
+              <View key={team.id} style={styles.listCell}>
+                {zone(team, 'row')}
+              </View>
+            ))}
+            {/* Une dernière équipe seule garde la largeur des autres. */}
+            {row.length < layout.rows[0].length && <View style={styles.listCell} />}
+          </View>
+        ))}
       </ScrollView>
     );
   }
@@ -75,6 +89,8 @@ const styles = StyleSheet.create({
   tiles: { gap: 2 },
   tileRow: { flex: 1, flexDirection: 'row', gap: 2 },
   list: { gap: 2, paddingBottom: 8 },
+  listRow: { flexDirection: 'row', gap: 2 },
+  listCell: { flex: 1 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
   emptyText: { fontSize: 16, textAlign: 'center' },
 });

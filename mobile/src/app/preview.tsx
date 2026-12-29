@@ -33,7 +33,7 @@ function seedRounds(players: number): string {
   const id = createItem('score', 'Tarot', '');
   const teams = () => getAppData().counters.find(counter => counter.id === id)!.teams;
   while (teams().length < players) addTeam(id);
-  const names = ['Léa', 'Tom', 'Zoé', 'Hugo', 'Inès', 'Malo', 'Jade', 'Noé'];
+  const names = ['Léa', 'Tom', 'Zoé', 'Hugo', 'Inès', 'Malo', 'Jade', 'Noé', 'Lina', 'Sacha', 'Rose', 'Paul'];
   teams().forEach((team, i) => renameTeam(id, team.id, names[i] ?? team.name));
   setScoreMode(id, 'rounds');
   // Au tarot, un joueur prend contre tous les autres : la somme d'une manche est nulle.

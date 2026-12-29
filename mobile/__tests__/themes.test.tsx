@@ -25,7 +25,7 @@ const CSS_NAMES: Record<Exclude<keyof Palette, 'dark'>, string> = {
 };
 
 /** Thèmes que le site n'a pas. */
-const APP_ONLY: readonly string[] = ['soie', 'aurore', 'encre', 'kintsugi', 'opale', 'abysses', 'neon', 'mercure', 'velours', 'brume', 'manga', 'village', 'tokyo', 'pixel'];
+const APP_ONLY: readonly string[] = ['soie', 'aurore', 'encre', 'kintsugi', 'opale', 'abysses', 'neon', 'mercure', 'velours', 'brume', 'manga', 'village', 'viking', 'tokyo', 'pixel'];
 
 describe.each(THEME_IDS)('thème %s', id => {
   const palette = PALETTES[id];

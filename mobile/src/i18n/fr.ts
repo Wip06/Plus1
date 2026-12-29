@@ -345,7 +345,7 @@ export const fr = {
     locked: 'verrouillé',
     lead: 'Un décor animé derrière chaque écran et un habillage sur les zones : le thème se voit aussi pendant la partie.',
     perks: [
-      '17 thèmes vivants, qui réagissent au toucher : Soie, Kintsugi, Aurore, Village, Tokyo, Manga et bien d’autres.',
+      '18 thèmes vivants, qui réagissent au toucher : Soie, Kintsugi, Aurore, Village, Tokyo, Viking et bien d’autres.',
       'Un seul achat, pour toujours. Pas d’abonnement.',
       'À retrouver sur tes autres appareils avec « Restaurer mes achats ».',
       'Avec cet achat, tu soutiens aussi mon travail sur +1.',

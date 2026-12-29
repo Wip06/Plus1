@@ -21,6 +21,7 @@ import { MaterialTrial } from '../ui/MaterialTrial';
 import { goBack, Screen } from '../ui/Screen';
 import { SwitchRow } from '../ui/SwitchRow';
 import { RADIUS, usePalette } from '../ui/theme';
+import { useLayout } from '../ui/useLayout';
 
 const PREFERENCES: readonly { key: keyof Prefs; label: string; hint?: string }[] = [
   // Seuls les thèmes premium sont animés : rien à éteindre tant qu'ils sont cachés.
@@ -113,9 +114,10 @@ function ThemeOption({ theme, selected }: { theme: Theme; selected: boolean }) {
   const preview = PALETTES[theme.id];
   const { name, mood } = themeText(theme);
   const { owned } = usePremium();
+  const { lying, tablet } = useLayout();
   const locked = !isAvailableTheme(theme.id, owned);
   return (
-    <View style={styles.cell}>
+    <View style={[styles.cell, (lying || tablet) && styles.cellWide]}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected }}
@@ -308,7 +310,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 20, paddingRight: 8, paddingTop: 12 },
   title: { fontSize: 26, fontWeight: '800' },
-  content: { padding: 16, gap: 8 },
+  content: { padding: 16, gap: 8, width: '100%', maxWidth: 860, alignSelf: 'center' },
   section: { gap: 10 },
   separated: { borderTopWidth: 1, paddingTop: 18, marginTop: 10 },
   sectionTitle: { fontSize: 18, fontWeight: '700' },
@@ -316,6 +318,7 @@ const styles = StyleSheet.create({
   groupTitle: { fontSize: 13, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', marginTop: 6, marginBottom: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
   cell: { width: '33.333%', padding: 4 },
+  cellWide: { width: '16.666%' },
   option: { flex: 1, borderWidth: 2, borderRadius: RADIUS.md, padding: 6, gap: 4 },
   preview: { height: 52, borderRadius: RADIUS.sm, borderWidth: 1, padding: 6 },
   previewCard: { flex: 1, justifyContent: 'center', paddingHorizontal: 6, borderRadius: 8, borderTopWidth: 4 },

@@ -16,7 +16,7 @@ const HEIGHT = 200;
 const GAP = 12;
 const SCORES = [14, 9] as const;
 
-export function ThemePreview({ themeId }: { themeId: ThemeId }) {
+export function ThemePreview({ themeId, height = HEIGHT }: { themeId: ThemeId; height?: number }) {
   const [size, setSize] = useState<Size>({ width: 0, height: 0 });
   const palette = PALETTES[themeId];
   const materialId = materialOf(themeId);
@@ -30,7 +30,7 @@ export function ThemePreview({ themeId }: { themeId: ThemeId }) {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       onLayout={event => setSize(event.nativeEvent.layout)}
-      style={[styles.card, { backgroundColor: palette.bg1, borderColor: palette.border }]}
+      style={[styles.card, { height, backgroundColor: palette.bg1, borderColor: palette.border }]}
     >
       {size.width > 0 && materialId && (
         <>
@@ -57,7 +57,7 @@ export function ThemePreview({ themeId }: { themeId: ThemeId }) {
 }
 
 const styles = StyleSheet.create({
-  card: { height: HEIGHT, borderRadius: RADIUS.lg, borderWidth: 1, overflow: 'hidden' },
+  card: { borderRadius: RADIUS.lg, borderWidth: 1, overflow: 'hidden' },
   zones: { flex: 1, flexDirection: 'row', gap: GAP, padding: GAP },
   zone: { flex: 1, borderRadius: RADIUS.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   score: { fontSize: 56, fontWeight: '900' },

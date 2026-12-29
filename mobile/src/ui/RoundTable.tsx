@@ -7,6 +7,7 @@ import { prefersDarkText } from '../core/shared';
 import { t } from '../i18n';
 import { Icon } from './Icon';
 import { RADIUS, usePalette } from './theme';
+import { useLayout } from './useLayout';
 
 /** En dessous, les scores deviendraient illisibles : le tableau défile sur le côté. */
 export const MIN_COLUMN = 72;
@@ -45,7 +46,8 @@ export function RoundTable({ columns, rounds, start = null, fill = false, onPres
   const p = usePalette();
   const [available, setAvailable] = useState(0);
   const width = columnWidth(available, columns.length);
-  const large = columns.length <= 2;
+  // Couché, la hauteur va aux manches.
+  const large = !useLayout().lying && columns.length <= 2;
   const tileHeight = large ? 132 : 92;
 
   const list = useAnimatedRef<Animated.ScrollView>();

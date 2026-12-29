@@ -18,7 +18,9 @@ import { getPrefs } from '../state/prefs';
 import { Button } from './Button';
 import { haptic } from './haptics';
 import { RADIUS, usePalette } from './theme';
+import { useLayout } from './useLayout';
 
+const BANNER_WIDTH = 640;
 /** Laisse le temps de toucher « Partager ». */
 const SHARE_TIMEOUT_MS = 7000;
 
@@ -36,6 +38,7 @@ export function Celebration({ message, confetti = true, onShare, onDone }: Celeb
   const p = usePalette();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
+  const { lying } = useLayout();
   const colors = getTheme(useAppData().themeId).teamColors;
   const reducedMotion = useReducedMotion();
 
@@ -67,7 +70,7 @@ export function Celebration({ message, confetti = true, onShare, onDone }: Celeb
       <Animated.View
         entering={FadeInUp.duration(300)}
         accessibilityRole={onShare ? undefined : 'alert'}
-        style={[styles.banner, { top: insets.top + 12, backgroundColor: p.surface, borderColor: p.gold }]}
+        style={[styles.banner, lying && styles.bannerLying, { top: insets.top + (lying ? 4 : 12), left: Math.max(insets.left + 16, (width - BANNER_WIDTH) / 2), right: Math.max(insets.right + 16, (width - BANNER_WIDTH) / 2), backgroundColor: p.surface, borderColor: p.gold }]}
       >
         <Text accessibilityRole={onShare ? 'alert' : undefined} style={[styles.message, onShare && styles.beside, { color: p.textStrong }]}>
           {message}
@@ -103,8 +106,6 @@ function Confetti({ left, color, duration, delay, fall }: ConfettiProps) {
 const styles = StyleSheet.create({
   banner: {
     position: 'absolute',
-    left: 16,
-    right: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -115,6 +116,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     boxShadow: '0 12px 32px rgba(0, 0, 0, 0.35)',
   },
+  bannerLying: { paddingVertical: 6 },
   message: { fontSize: 18, fontWeight: '700', textAlign: 'center' },
   beside: { flex: 1, textAlign: 'left' },
   piece: { position: 'absolute', top: -20, width: 9, height: 14 },

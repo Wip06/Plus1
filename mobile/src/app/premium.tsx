@@ -18,6 +18,7 @@ import { Icon } from '../ui/Icon';
 import { goBack, Screen } from '../ui/Screen';
 import { ThemePreview } from '../ui/ThemePreview';
 import { usePalette } from '../ui/theme';
+import { useLayout } from '../ui/useLayout';
 
 /** Montré quand l'écran s'ouvre sans thème précis. */
 const FIRST_PREMIUM_THEME: ThemeId = 'soie';
@@ -28,6 +29,8 @@ export default function PremiumScreen() {
   const themeId: ThemeId = isThemeId(params.theme) && !isFreeTheme(params.theme) ? params.theme : FIRST_PREMIUM_THEME;
   const { name, mood } = themeText(getTheme(themeId));
   const { owned, price, busy, notice } = usePremium();
+  const { lying, tablet } = useLayout();
+  const beside = lying || tablet;
 
   // Un message d'une opération précédente ne doit pas suivre d'un écran à l'autre.
   useEffect(() => {
@@ -48,6 +51,45 @@ export default function PremiumScreen() {
     goBack();
   };
 
+  const offer = (
+    <>
+      {owned ? (
+        <View style={styles.actions}>
+          <Text accessibilityRole="header" style={[styles.ownedTitle, { color: p.textStrong }]}>
+            {t.premium.ownedTitle}
+          </Text>
+          <Text style={[styles.lead, { color: p.text }]}>{t.premium.owned}</Text>
+          <Button label={t.premium.useTheme(name)} icon="check" onPress={applyTheme} />
+        </View>
+      ) : (
+        <View style={styles.actions}>
+          {price === null ? (
+            <>
+              <Text style={[styles.lead, { color: p.textMuted }]}>{t.premium.unavailable}</Text>
+              <Button label={t.premium.retry} variant="secondary" onPress={() => void reloadPrice()} />
+            </>
+          ) : (
+            <Button
+              label={busy === 'buying' ? t.premium.buying : t.premium.buy(price)}
+              icon="crown"
+              onPress={() => void buyPremium()}
+            />
+          )}
+          <Button
+            label={busy === 'restoring' ? t.premium.restoring : t.premium.restore}
+            variant="ghost"
+            onPress={() => void restorePremium()}
+          />
+        </View>
+      )}
+      {notice && (
+        <Text accessibilityLiveRegion="polite" style={[styles.notice, { color: notice === 'failed' ? p.danger : p.textMuted }]}>
+          {t.premium.notice[notice]}
+        </Text>
+      )}
+    </>
+  );
+
   return (
     <Screen edges={Platform.OS === 'ios' ? ['bottom', 'left', 'right'] : ['top', 'bottom', 'left', 'right']}>
       <View style={styles.header}>
@@ -57,56 +99,29 @@ export default function PremiumScreen() {
         <Button label={t.common.close} variant="ghost" onPress={goBack} />
       </View>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.content}>
-          <ThemePreview themeId={themeId} />
-          <View>
-            <Text style={[styles.themeName, { color: p.textStrong }]}>{name}</Text>
-            <Text style={[styles.mood, { color: p.textMuted }]}>{mood}</Text>
+        <ScrollView contentContainerStyle={[styles.content, beside && styles.wide]}>
+          <View style={[styles.column, beside && styles.half]}>
+            <ThemePreview themeId={themeId} height={lying ? 150 : undefined} />
+            <View>
+              <Text style={[styles.themeName, { color: p.textStrong }]}>{name}</Text>
+              <Text style={[styles.mood, { color: p.textMuted }]}>{mood}</Text>
+            </View>
+            {/* À côté des avantages, l'achat reste visible sans défiler. */}
+            {beside && offer}
           </View>
-          <Text style={[styles.lead, { color: p.text }]}>{t.premium.lead}</Text>
-          <View style={styles.perks}>
-            {t.premium.perks.map(perk => (
-              <View key={perk} style={styles.perk}>
-                <Icon name="check" size={18} color={p.primary} />
-                <Text style={[styles.perkText, { color: p.text }]}>{perk}</Text>
-              </View>
-            ))}
-          </View>
+          <View style={[styles.column, beside && styles.half]}>
+            <Text style={[styles.lead, { color: p.text }]}>{t.premium.lead}</Text>
+            <View style={styles.perks}>
+              {t.premium.perks.map(perk => (
+                <View key={perk} style={styles.perk}>
+                  <Icon name="check" size={18} color={p.primary} />
+                  <Text style={[styles.perkText, { color: p.text }]}>{perk}</Text>
+                </View>
+              ))}
+            </View>
 
-          {owned ? (
-            <View style={styles.actions}>
-              <Text accessibilityRole="header" style={[styles.ownedTitle, { color: p.textStrong }]}>
-                {t.premium.ownedTitle}
-              </Text>
-              <Text style={[styles.lead, { color: p.text }]}>{t.premium.owned}</Text>
-              <Button label={t.premium.useTheme(name)} icon="check" onPress={applyTheme} />
-            </View>
-          ) : (
-            <View style={styles.actions}>
-              {price === null ? (
-                <>
-                  <Text style={[styles.lead, { color: p.textMuted }]}>{t.premium.unavailable}</Text>
-                  <Button label={t.premium.retry} variant="secondary" onPress={() => void reloadPrice()} />
-                </>
-              ) : (
-                <Button
-                  label={busy === 'buying' ? t.premium.buying : t.premium.buy(price)}
-                  icon="crown"
-                  onPress={() => void buyPremium()}
-                />
-              )}
-              <Button
-                label={busy === 'restoring' ? t.premium.restoring : t.premium.restore}
-                variant="ghost"
-                onPress={() => void restorePremium()}
-              />
-            </View>
-          )}
-          {notice && (
-            <Text accessibilityLiveRegion="polite" style={[styles.notice, { color: notice === 'failed' ? p.danger : p.textMuted }]}>
-              {t.premium.notice[notice]}
-            </Text>
-          )}
+            {!beside && offer}
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </Screen>
@@ -117,7 +132,10 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, minHeight: 52 },
   title: { fontSize: 20, fontWeight: '800' },
-  content: { padding: 16, gap: 16 },
+  content: { padding: 16, gap: 16, width: '100%', maxWidth: 900, alignSelf: 'center' },
+  wide: { flexDirection: 'row', gap: 24 },
+  column: { gap: 16 },
+  half: { flex: 1 },
   themeName: { fontSize: 24, fontWeight: '800' },
   mood: { fontSize: 14, marginTop: 2 },
   lead: { fontSize: 15, lineHeight: 21 },

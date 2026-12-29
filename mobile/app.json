@@ -10,12 +10,12 @@
       "url": "https://u.expo.dev/a5e68f47-27e1-4be3-a386-ab7e348f0072"
     },
     "scheme": "plus1",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.wip06.plus1",
-      "supportsTablet": false,
+      "supportsTablet": true,
       "config": {
         "usesNonExemptEncryption": false
       },

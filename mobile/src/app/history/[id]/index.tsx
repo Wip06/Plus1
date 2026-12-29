@@ -93,7 +93,8 @@ const styles = StyleSheet.create({
   bar: { flex: 1, height: 10, borderRadius: 5, overflow: 'hidden' },
   barFill: { height: 10, borderRadius: 5 },
   wins: { minWidth: 28, textAlign: 'right', fontSize: 16, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  list: { padding: 16, gap: 10 },
+  // Couché, les lignes ne s'étirent pas d'un bord à l'autre.
+  list: { padding: 16, gap: 10, width: '100%', maxWidth: 640, alignSelf: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: RADIUS.md },
   rowText: { flex: 1, gap: 6 },
   date: { fontSize: 13 },

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { summarize } from '../core/dice/kinds';
@@ -24,6 +24,7 @@ import { haptic } from '../ui/haptics';
 import { KeepAwake } from '../ui/KeepAwake';
 import { Header, Screen } from '../ui/Screen';
 import { RADIUS, usePalette } from '../ui/theme';
+import { useLayout } from '../ui/useLayout';
 import { useShake } from '../ui/useShake';
 
 /** Moments des petits chocs qu'on sent pendant qu'un lancer se pose. */
@@ -40,6 +41,7 @@ export default function DiceScreen() {
   // Le choix des dés se replie dès qu'on lance ; il reste déplié tant que le tapis est vide.
   const [choosing, setChoosing] = useState(() => !getDice().dice.length);
   const pickerOpen = choosing || !dice.length;
+  const { wide, tablet } = useLayout();
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -79,10 +81,15 @@ export default function DiceScreen() {
   // Chaque dé a sa case sur le tapis, dans laquelle il se pose un peu au hasard.
   const width = table.width || 360;
   const height = table.height || 400;
-  const columns = dice.length <= 1 ? 1 : dice.length <= 4 ? 2 : 3;
+  const sizeFor = (columns: number) =>
+    Math.min(((width - 16) / columns) * 0.9, ((height - 16) / Math.max(1, Math.ceil(dice.length / columns))) * 0.86, tablet ? 240 : 180);
+  // Sur un tapis couché, autant de colonnes qu'il en faut pour garder les dés les plus gros possible.
+  const columns = wide
+    ? dice.reduce((best, _, i) => (sizeFor(i + 1) > sizeFor(best) ? i + 1 : best), 1)
+    : dice.length <= 1 ? 1 : dice.length <= 4 ? 2 : 3;
   const rows = Math.max(1, Math.ceil(dice.length / columns));
   const cellWidth = (width - 16) / columns;
-  const size = Math.max(48, Math.floor(Math.min(cellWidth * 0.9, ((height - 16) / rows) * 0.86, 180)));
+  const size = Math.max(48, Math.floor(sizeFor(columns)));
   // Secoués, les dés se promènent sur le tapis.
   const wander = { x: width * 0.11, y: height * 0.12 };
   const rowHeight = Math.min((height - 16) / rows, size * 1.5);
@@ -103,89 +110,115 @@ export default function DiceScreen() {
       ? t.diceScreen.stopShaking
       : `${shakeToRoll && canShake ? t.diceScreen.shake : t.diceScreen.hold} · ${t.diceScreen.keep}`;
 
+  const result = (
+    <View style={[styles.result, wide && styles.resultWide]} accessibilityLiveRegion="polite">
+      <Text testID="dice-total" style={[styles.total, { color: p.textStrong }]} numberOfLines={1} adjustsFontSizeToFit>
+        {rolling ? '…' : !rolled || !dice.length ? ' ' : total === null ? parts.join('  ') : total}
+      </Text>
+      <Text style={[styles.parts, { color: p.textMuted }]} numberOfLines={1}>
+        {!rolling && rolled && total !== null && dice.length > 1 ? parts.join(' · ') : ' '}
+      </Text>
+    </View>
+  );
+  const details = (
+    <>
+      <Text style={[styles.history, { color: p.textMuted }]} numberOfLines={1}>
+        {history.length > 1 ? t.diceScreen.before(history.slice(rolling ? 0 : 1).join('  ·  ')) : ' '}
+      </Text>
+      {hints && <Text style={[styles.hint, { color: p.textMuted }]}>{hint}</Text>}
+      <DicePicker dice={dice} open={pickerOpen} onToggle={() => setChoosing(!pickerOpen)} onPick={() => setChoosing(true)} />
+    </>
+  );
+
   return (
     <Screen>
       <KeepAwake />
       <Header title={t.common.dice} actions={dice.length > 0 && <IconButton icon="trash" label={t.diceScreen.clear} onPress={clearDice} />} />
 
-      <View style={styles.result} accessibilityLiveRegion="polite">
-        <Text testID="dice-total" style={[styles.total, { color: p.textStrong }]} numberOfLines={1} adjustsFontSizeToFit>
-          {rolling ? '…' : !rolled || !dice.length ? ' ' : total === null ? parts.join('  ') : total}
-        </Text>
-        <Text style={[styles.parts, { color: p.textMuted }]} numberOfLines={1}>
-          {!rolling && rolled && total !== null && dice.length > 1 ? parts.join(' · ') : ' '}
-        </Text>
-      </View>
+      <View style={[styles.body, wide && styles.bodyWide]}>
+        {!wide && result}
 
-      <View
-        style={[styles.table, { backgroundColor: p.bg2, borderColor: p.border }]}
-        testID="dice-table"
-        onLayout={event => {
-          const layout = event.nativeEvent.layout;
-          setTable({ width: layout.width, height: layout.height });
-        }}
-      >
-        {/* Le tapis, plus clair sous la lampe. */}
-        <View style={StyleSheet.absoluteFill} pointerEvents="none">
-          <Svg width="100%" height="100%">
-            <Defs>
-              <RadialGradient id="felt" cx="42%" cy="34%" r="80%">
-                <Stop offset="0" stopColor={p.surface} />
-                <Stop offset="1" stopColor={p.bg2} />
-              </RadialGradient>
-            </Defs>
-            <Rect width="100%" height="100%" fill="url(#felt)" />
-          </Svg>
+        <View
+          style={[styles.table, { backgroundColor: p.bg2, borderColor: p.border }]}
+          testID="dice-table"
+          onLayout={event => {
+            const layout = event.nativeEvent.layout;
+            setTable({ width: layout.width, height: layout.height });
+          }}
+        >
+          {/* Le tapis, plus clair sous la lampe. */}
+          <View style={StyleSheet.absoluteFill} pointerEvents="none">
+            <Svg width="100%" height="100%">
+              <Defs>
+                <RadialGradient id="felt" cx="42%" cy="34%" r="80%">
+                  <Stop offset="0" stopColor={p.surface} />
+                  <Stop offset="1" stopColor={p.bg2} />
+                </RadialGradient>
+              </Defs>
+              <Rect width="100%" height="100%" fill="url(#felt)" />
+            </Svg>
+          </View>
+          <View style={[styles.stitching, { borderColor: p.border }]} pointerEvents="none" />
+          {dice.map((die, index) => {
+            const { x, y } = place(die, index);
+            return (
+              <View key={die.key} style={[styles.spot, { left: width / 2 + x - size / 2, top: height / 2 + y - size / 2 }]}>
+                <Die
+                  die={die}
+                  size={size}
+                  x={x}
+                  y={y}
+                  throwFrom={height * 0.75}
+                  shaking={shaking && !die.held}
+                  wander={wander}
+                  result={parts[index]}
+                  onPress={() => {
+                    haptic.key();
+                    toggleHold(die.key);
+                  }}
+                  onLongPress={() => {
+                    haptic.minus();
+                    removeDie(die.key);
+                  }}
+                />
+              </View>
+            );
+          })}
         </View>
-        <View style={[styles.stitching, { borderColor: p.border }]} pointerEvents="none" />
-        {dice.map((die, index) => {
-          const { x, y } = place(die, index);
-          return (
-            <View key={die.key} style={[styles.spot, { left: width / 2 + x - size / 2, top: height / 2 + y - size / 2 }]}>
-              <Die
-                die={die}
-                size={size}
-                x={x}
-                y={y}
-                throwFrom={height * 0.75}
-                shaking={shaking && !die.held}
-                wander={wander}
-                result={parts[index]}
-                onPress={() => {
-                  haptic.key();
-                  toggleHold(die.key);
-                }}
-                onLongPress={() => {
-                  haptic.minus();
-                  removeDie(die.key);
-                }}
-              />
-            </View>
-          );
-        })}
+
+        <View style={wide ? styles.side : tablet && styles.controls}>
+          {/* Plus large que haut, le résultat et le choix des dés passent à côté du tapis. */}
+          {wide ? (
+            <ScrollView contentContainerStyle={styles.sideContent}>
+              {result}
+              {details}
+            </ScrollView>
+          ) : (
+            details
+          )}
+
+          {/* Un toucher lance ; maintenu, les dés roulent jusqu'à ce qu'on relâche. */}
+          <Button
+            label={dice.some(die => die.held) ? t.diceScreen.rerollOthers : t.diceScreen.roll}
+            onPress={roll}
+            onLongPress={start}
+            onPressOut={stop}
+            style={styles.roll}
+          />
+        </View>
       </View>
-
-      <Text style={[styles.history, { color: p.textMuted }]} numberOfLines={1}>
-        {history.length > 1 ? t.diceScreen.before(history.slice(rolling ? 0 : 1).join('  ·  ')) : ' '}
-      </Text>
-      {hints && <Text style={[styles.hint, { color: p.textMuted }]}>{hint}</Text>}
-
-      <DicePicker dice={dice} open={pickerOpen} onToggle={() => setChoosing(!pickerOpen)} onPick={() => setChoosing(true)} />
-
-      {/* Un toucher lance ; maintenu, les dés roulent jusqu'à ce qu'on relâche. */}
-      <Button
-        label={dice.some(die => die.held) ? t.diceScreen.rerollOthers : t.diceScreen.roll}
-        onPress={roll}
-        onLongPress={start}
-        onPressOut={stop}
-        style={styles.roll}
-      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  body: { flex: 1 },
+  bodyWide: { flexDirection: 'row' },
+  side: { width: '40%', maxWidth: 420 },
+  controls: { width: '100%', maxWidth: 560, alignSelf: 'center' },
+  sideContent: { flexGrow: 1, justifyContent: 'center' },
   result: { alignItems: 'center', paddingHorizontal: 16, minHeight: 92 },
+  resultWide: { minHeight: 0 },
   total: { fontSize: 56, fontWeight: '800', fontVariant: ['tabular-nums'] },
   parts: { fontSize: 15, fontWeight: '600' },
   table: { flex: 1, marginHorizontal: 12, marginVertical: 6, borderRadius: RADIUS.lg, borderWidth: 5, overflow: 'hidden' },

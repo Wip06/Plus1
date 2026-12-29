@@ -46,7 +46,7 @@ Test an update before sending it: it reaches every user of the channel at once.
 
 ## Free and premium
 
-The app is free and has no ads. A one-time **"+1 Premium"** in-app purchase (one non-consumable product, no subscription) unlocks the seventeen premium themes. What stays free for good: the three scoring modes, unlimited counters and teams, timers, all dice, history, backups, the options, and four themes (Frappé, Carnet, Contraste, Ardoise). Never move something already free behind the purchase. Planned premium extras: ready-made game models, longer history with statistics, a shareable result card.
+The app is free and has no ads. A one-time **"+1 Premium"** in-app purchase (one non-consumable product, no subscription) unlocks the eighteen premium themes. What stays free for good: the three scoring modes, unlimited counters and teams, timers, all dice, history, backups, the options, and four themes (Frappé, Carnet, Contraste, Ardoise). Never move something already free behind the purchase. Planned premium extras: ready-made game models, longer history with statistics, a shareable result card.
 
 **The switch.** `PREMIUM_THEMES_HIDDEN` in `src/core/premiumSwitch.ts`:
 
@@ -72,11 +72,11 @@ In development, Expo Go has no purchase module, so a simulated store answers (pr
 
 ### Premium themes
 
-Each of the 17 premium themes is a living material (see **Materials**): it moves behind every screen, fills each player's zone in their colour and reacts to the finger in its own way (petals, birds, bubbles, fireworks…; not the same fading ring everywhere). The free themes keep the simple, still backdrop of `src/ui/Backdrop.tsx`.
+Each of the 18 premium themes is a living material (see **Materials**): it moves behind every screen, fills each player's zone in their colour and reacts to the finger in its own way (petals, birds, bubbles, fireworks…; not the same fading ring everywhere). The free themes keep the simple, still backdrop of `src/ui/Backdrop.tsx`.
 
 - To add one: colours in `palettes.ts` and `teamColors.ts`, name in `shared.ts`, text style in `materials.ts`, drawing in `materialShaders.ts` (`back` and `zone`), English text in `en.ts`. Tests compile every shader.
 - Keep the centre of a zone and the bottom of the screen quiet, so the score and the buttons stay readable. In SkSL, `pow` of a negative number is undefined: multiply instead.
-- Fourteen of them exist only in the app, and five site themes (Feutre, Terrain, Arcade, Provence, Lagon) are left out of it: `src/core/shared.ts` adjusts the shared theme lists.
+- Fifteen of them exist only in the app, and five site themes (Feutre, Terrain, Arcade, Provence, Lagon) are left out of it: `src/core/shared.ts` adjusts the shared theme lists.
 - Preview in development, without creating counters by hand: open `exp://<host>:8081/--/preview?theme=cosmos&screen=game` (`screen`: `home`, `game`, `settings`, `dice`). It creates sample counters if there are none. Without a simulator tap tool, `xcrun simctl openurl booted <url>` then `xcrun simctl io booted screenshot file.png` gives screenshots. When Expo Go is already open, iOS first asks to confirm the link, which needs a tap.
 
 ## Languages
@@ -93,7 +93,7 @@ French on a phone set to French, English everywhere else. The language is read a
 The names below are the French ones.
 
 - **Home**: one row per counter or timer. Swipe a row left to delete it; **+** creates one, **Dés** opens the dice.
-- **Game screen**: each team is a large colored area. Up to 4 teams share the screen; from 5 on they become a scrolling list.
+- **Game screen**: each team is a large colored area. Up to 4 teams share the screen (8 on a tablet); beyond that they become a scrolling list.
   - Tap to add a point; swipe down to remove one (in list mode, use the **−1** button).
   - Swipe a team left to delete it (a confirmation is asked).
   - **Free** mode: tap a team to open a keypad (`12`, `+5`, `-3`, `×2`).
@@ -125,7 +125,9 @@ The names below are the French ones.
 
 **Result image** (`src/core/result.ts`, `src/ui/ResultImage.tsx`): a 4:5 picture of the ranking, or of the winner with every round (up to 20), in the colours of the current theme. Shared from the end-of-game banner, the counter settings or the history. It uses `react-native-view-shot` and `expo-sharing`, which are native: it needs a new build, not an update.
 
-**Materials** (`src/core/materials.ts`, `src/core/materialShaders.ts`, `src/ui/MaterialView.tsx`): seventeen animated Skia shaders that fill each player's zone in their colour and ripple under the finger. Each one is a premium theme with the same id. On the home screen, each visible card shows it under a veil (`src/ui/CardMaterial.tsx`). They stand still when the screen is not in front, when "Animated effects" is off in the settings (to save battery), or when the phone asks for reduced motion. Score fonts are system fonts, with a close equivalent on Android. While the premium themes are hidden, try a material at the top of the settings (development only).
+**Materials** (`src/core/materials.ts`, `src/core/materialShaders.ts`, `src/ui/MaterialView.tsx`): eighteen animated Skia shaders that fill each player's zone in their colour and ripple under the finger. Each one is a premium theme with the same id. On the home screen, each visible card shows it under a veil (`src/ui/CardMaterial.tsx`). They stand still when the screen is not in front, when "Animated effects" is off in the settings (to save battery), or when the phone asks for reduced motion. Score fonts are system fonts, with a close equivalent on Android. While the premium themes are hidden, try a material at the top of the settings (development only).
+
+**Landscape and tablets** (`src/ui/useLayout.ts`, `src/core/board.ts`): every screen follows the window, not the device, so a tablet in split screen gets the phone layout. `lying` is a phone on its side: height is scarce, so the actions move into the header, up to 4 areas sit side by side and the panels open in two columns. `tablet` (short side of 600 or more) shows up to 8 areas in a grid, and the panels become centred dialogs. Two teams face to face stay one above the other. `orientation` and `supportsTablet` in `app.json` are native settings: they need a new build, not an update.
 
 **Usual players** (`src/core/players.ts`): the team panel suggests names already used in other counters and in the history, most used first. They are computed from existing data, nothing more is stored.
 

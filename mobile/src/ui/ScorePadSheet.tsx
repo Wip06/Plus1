@@ -9,6 +9,7 @@ import { haptic } from './haptics';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
 import { RADIUS, usePalette } from './theme';
+import { useLayout } from './useLayout';
 
 const ROWS: readonly (readonly [PadKey, string])[][] = [
   [['7', '7'], ['8', '8'], ['9', '9'], ['erase', t.pad.erase]],
@@ -36,62 +37,72 @@ function Pad({ team, onClose, onSubmit }: ScorePadSheetProps & { team: Team }) {
   const p = usePalette();
   const [input, setInput] = useState('');
   const result = previewScore(input, team.score);
+  const { lying } = useLayout();
 
   const submit = () => {
     onSubmit(team, result);
     onClose();
   };
 
+  const cancel = <Button label={t.common.cancel} variant="ghost" onPress={onClose} />;
+
   return (
-    <View style={styles.pad}>
-      <View style={[styles.screen, { backgroundColor: p.bg1 }]}>
-        <Text style={[styles.input, { color: p.textMuted }]} numberOfLines={1}>
-          {input ? formatPadInput(input) : t.pad.placeholder}
-        </Text>
-        <Text testID="pad-preview" style={[styles.result, { color: p.textStrong }]} numberOfLines={1} adjustsFontSizeToFit>
-          {result === team.score ? team.score : `${team.score} → ${result}`}
-        </Text>
+    <View style={[styles.pad, lying && styles.wide]}>
+      <View style={lying && styles.side}>
+        <View style={[styles.screen, { backgroundColor: p.bg1 }]}>
+          <Text style={[styles.input, { color: p.textMuted }]} numberOfLines={1}>
+            {input ? formatPadInput(input) : t.pad.placeholder}
+          </Text>
+          <Text testID="pad-preview" style={[styles.result, { color: p.textStrong }]} numberOfLines={1} adjustsFontSizeToFit>
+            {result === team.score ? team.score : `${team.score} → ${result}`}
+          </Text>
+        </View>
+        {lying && cancel}
       </View>
 
-      {ROWS.map((row, index) => (
-        <View key={index} style={styles.row}>
-          {row.map(([key, label]) => (
-            <Pressable
-              key={key}
-              accessibilityRole="button"
-              accessibilityLabel={label}
-              onPress={() => {
-                haptic.key();
-                setInput(value => pressKey(value, key));
-              }}
-              style={({ pressed }) => [styles.key, { backgroundColor: p.bg1 }, pressed && styles.pressed]}
-            >
-              {key === 'erase' ? (
-                <Icon name="erase" color={p.textMuted} />
-              ) : (
-                <Text style={[styles.keyText, { color: /\d/.test(key) ? p.textStrong : p.primary }]}>{label}</Text>
-              )}
-            </Pressable>
-          ))}
-          {index === ROWS.length - 1 && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.pad.confirm}
-              onPress={submit}
-              style={({ pressed }) => [styles.key, { backgroundColor: p.primary }, pressed && styles.pressed]}
-            >
-              <Icon name="check" size={26} color={p.primaryContrast} />
-            </Pressable>
-          )}
-        </View>
-      ))}
-      <Button label={t.common.cancel} variant="ghost" onPress={onClose} />
+      <View style={[styles.pad, lying && styles.side]}>
+        {ROWS.map((row, index) => (
+          <View key={index} style={styles.row}>
+            {row.map(([key, label]) => (
+              <Pressable
+                key={key}
+                accessibilityRole="button"
+                accessibilityLabel={label}
+                onPress={() => {
+                  haptic.key();
+                  setInput(value => pressKey(value, key));
+                }}
+                style={({ pressed }) => [styles.key, { backgroundColor: p.bg1 }, pressed && styles.pressed]}
+              >
+                {key === 'erase' ? (
+                  <Icon name="erase" color={p.textMuted} />
+                ) : (
+                  <Text style={[styles.keyText, { color: /\d/.test(key) ? p.textStrong : p.primary }]}>{label}</Text>
+                )}
+              </Pressable>
+            ))}
+            {index === ROWS.length - 1 && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t.pad.confirm}
+                onPress={submit}
+                style={({ pressed }) => [styles.key, { backgroundColor: p.primary }, pressed && styles.pressed]}
+              >
+                <Icon name="check" size={26} color={p.primaryContrast} />
+              </Pressable>
+            )}
+          </View>
+        ))}
+      </View>
+      {!lying && cancel}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   pad: { gap: 8 },
+  wide: { flexDirection: 'row', gap: 16 },
+  side: { flex: 1, gap: 8 },
   screen: { borderRadius: RADIUS.md, paddingHorizontal: 16, paddingVertical: 12, gap: 4, alignItems: 'flex-end' },
   input: { fontSize: 15, fontWeight: '600' },
   result: { fontSize: 40, fontWeight: '800', fontVariant: ['tabular-nums'] },
