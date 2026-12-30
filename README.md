@@ -1,8 +1,8 @@
-# Tally — Score Counter
+# +1 — Score Counter
 
 Small 100% offline PWA (Progressive Web App) for keeping score for several teams at once — handy for board games, card games, sports with friends, etc. No account to create, no server: everything is stored locally in the browser.
 
-**Live demo**: https://wip06.github.io/Tally/
+**Live demo**: https://wip06.github.io/Plus1/
 
 A native iOS / Android version (React Native) lives in [`mobile/`](mobile/README.md). It shares the game logic in `src/`.
 
