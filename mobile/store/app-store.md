@@ -255,7 +255,7 @@ D'après la page d'Apple (https://developer.apple.com/help/app-store-connect/ref
 - iPad (depuis la 1.2, `supportsTablet: true`) : iPad 13 pouces, 2064 × 2752 px, portrait. Voir « Captures iPad » plus bas.
 - Formats PNG ou JPEG, sans transparence.
 
-Les 7 images prêtes à l'envoi sont dans `screenshots/fr/` (localisation Français) et `screenshots/en/` (English U.S.), à 1206 × 2622 px, sans transparence. Ordre d'affichage, à respecter (les 3 premières comptent le plus) :
+Les 8 images iPhone prêtes à l'envoi sont dans `screenshots/fr/` (localisation Français) et `screenshots/en/` (English U.S.), à 1206 × 2622 px, sans transparence. Ordre d'affichage, à respecter (les 3 premières comptent le plus) :
 
 1. `1-game.png` : partie à 3 équipes, « Comptez les points de tous vos jeux » / « Keep score for all your games »
 2. `2-manual.png` : mode Libre et son clavier, « Saisissez n'importe quel score » / « Enter any score »
@@ -264,12 +264,13 @@ Les 7 images prêtes à l'envoi sont dans `screenshots/fr/` (localisation Franç
 5. `5-timer.png` : minuteur, « Un minuteur pour chaque tour » / « A timer for every turn »
 6. `6-history.png` : historique et palmarès, « Gardez l'historique » / « Keep your history »
 7. `7-themes.png` : les 4 thèmes gratuits, « Quatre thèmes au choix » / « Four themes to choose from »
+8. `8-darts.png` (1.2) : cible de fléchettes, « Visez la cible, le score suit » / « Tap the board, the score follows ». À placer plutôt en 3e position
 
 Elles ont été composées à partir de captures du simulateur iPhone 17 (heure 9:41, batterie pleine), avec les 4 thèmes gratuits uniquement : aucun thème premium n'y figure puisque la 1.0 n'en propose pas. À refaire si l'interface change beaucoup.
 
 ### Captures iPad
 
-Les 6 images prêtes à l'envoi sont dans `screenshots/fr/ipad/` et `screenshots/en/ipad/`, à 2064 × 2752 px, sans transparence, pour l'emplacement « iPad 13 pouces ». Elles ont été composées à partir de captures du simulateur iPad Pro 11 pouces. Ordre d'affichage :
+Les 7 images prêtes à l'envoi sont dans `screenshots/fr/ipad/` et `screenshots/en/ipad/`, à 2064 × 2752 px, sans transparence, pour l'emplacement « iPad 13 pouces ». Elles ont été composées à partir de captures du simulateur iPad Pro 11 pouces. Ordre d'affichage :
 
 1. `1-game.png` : partie à 6 équipes, « Comptez les points de tous vos jeux » / « Keep score for all your games »
 2. `2-rounds.png` : feuille de manches, « La feuille de manches, sans papier » / « The score sheet, without the paper »
@@ -277,3 +278,4 @@ Les 6 images prêtes à l'envoi sont dans `screenshots/fr/ipad/` et `screenshots
 4. `4-dice.png` : 8 dés, « Lancez vos dés » / « Roll the dice »
 5. `5-premium.png` : thème Viking, « Des thèmes qui prennent vie » / « Themes that come alive ». La mention « +1 Premium (achat facultatif) » doit rester : Apple demande de signaler sur les captures ce qui est payant
 6. `6-timer.png` : minuteur avec équipes, « Un minuteur pour chaque tour » / « A timer for every turn »
+7. `7-darts.png` : cible de fléchettes, « Visez la cible, le score suit » / « Tap the board, the score follows ». À placer plutôt en 3e position
