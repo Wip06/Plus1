@@ -1,6 +1,7 @@
 // Parcours à travers les vrais écrans et le routeur. La reconnaissance native des gestes ne tourne
 // pas sous Jest : on simule leurs événements, ou on passe par les actions d'accessibilité des zones.
 import { act, fireEvent, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import { Alert } from 'react-native';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
@@ -18,6 +19,7 @@ import {
   setTheme,
 } from '../src/state/appData';
 import { THEMES } from '../src/core/shared';
+import { getCountdown } from '../src/state/countdown';
 import { DEFAULT_PREFS, getPrefs, setPref, type Prefs } from '../src/state/prefs';
 
 const counters = () => getAppData().counters;
@@ -321,4 +323,14 @@ it('résume les victoires dans un palmarès', async () => {
   await fireEvent.press(screen.getByLabelText('Historique des parties'));
   expect(screen.getByText('Palmarès · 3 parties')).toBeTruthy();
   expect(screen.getByLabelText('Nous : 2 victoires sur 3 parties')).toBeTruthy();
+});
+
+it('laisse le compte à rebours au minuteur affiché quand deux minuteurs sont empilés', async () => {
+  const [first, second] = [createItem('timer', 'Sablier', '3'), createItem('timer', 'Quiz', '5')];
+  await openApp(`/counter/${first}`);
+  expect(getCountdown().counterId).toBe(first);
+  await act(() => router.push(`/counter/${second}`));
+  expect(getCountdown()).toMatchObject({ counterId: second, remaining: 300 });
+  await act(() => router.back());
+  expect(getCountdown()).toMatchObject({ counterId: first, remaining: 180 });
 });

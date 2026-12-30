@@ -30,13 +30,14 @@ Belote, tarot, fléchettes, pétanque, tennis… Comptez les points de vos parti
 score,marqueur,feuille,pétanque,fléchettes,padel,tennis,coinche,rami,carte,dés,minuteur,manche
 ```
 
-**Description** (2105/4000)
+**Description** (2172/4000)
 
 ```
 +1 compte les points de vos parties, du premier au dernier tour. Touchez une zone pour ajouter un point, glissez vers le bas pour en retirer un. C’est tout.
 
 POUR TOUS VOS JEUX
-• Jusqu’à 4 équipes en grandes zones colorées, au-delà une liste défilante
+• Jusqu’à 4 équipes en grandes zones colorées (8 sur iPad), au-delà une liste défilante
+• iPhone et iPad, debout ou couché : l’écran s’adapte
 • Trois modes : Clic +1 (1, 2, 5 ou 10 points par touche), Libre (clavier : 12, +5, -3, ×2) et Tennis-Padel (jeux, sets et service)
 • Annuler en un toucher, score cible, « le plus petit score gagne »
 • Tirage au sort de l’équipe qui commence
@@ -65,7 +66,7 @@ HISTORIQUE ET SAUVEGARDE
 
 THÈMES
 • Frappé (pastel), Carnet (papier quadrillé), Ardoise (craie) et Contraste, avec des couleurs pensées pour les daltoniens : gratuits
-• +1 Premium (achat unique, facultatif) : 17 thèmes vivants, qui réagissent au toucher. Pas d’abonnement. Cet achat soutient aussi mon travail
+• +1 Premium (achat unique, facultatif) : 18 thèmes vivants, qui réagissent au toucher. Pas d’abonnement. Cet achat soutient aussi mon travail
 
 SIMPLE ET DISCRET
 • Pas de compte, pas de publicité
@@ -99,13 +100,14 @@ Cards, darts, tennis, board games… Keep score in colorful team areas, with tim
 tally,tracker,points,darts,padel,tennis,dice,roller,timer,night,team,pad,dominoes,rummy,sheet
 ```
 
-**Description** (1756/4000)
+**Description** (1828/4000)
 
 ```
 +1 keeps score for your games, from the first round to the last. Tap an area to add a point, swipe down to remove one. That’s it.
 
 FOR ALL YOUR GAMES
-• Up to 4 teams in large colored areas, a scrolling list beyond that
+• Up to 4 teams in large colored areas (8 on iPad), a scrolling list beyond that
+• iPhone and iPad, portrait or landscape: the screen adapts
 • Three modes: Tap +1 (1, 2, 5 or 10 points per tap), Free (keypad: 12, +5, -3, ×2) and Tennis-Padel (games, sets and serve)
 • Undo with one tap, target score, “lowest score wins”
 • Draw which team starts
@@ -134,7 +136,7 @@ HISTORY AND BACKUP
 
 THEMES
 • Frappé (pastel), Notebook (graph paper), Slate (chalk) and Contrast, with colors designed for color-blind players: free
-• +1 Premium (optional one-time purchase): 17 living themes that react to your touch. No subscription. It also supports my work
+• +1 Premium (optional one-time purchase): 18 living themes that react to your touch. No subscription. It also supports my work
 
 SIMPLE AND DISCREET
 • No account, no ads
@@ -174,6 +176,34 @@ Tout le reste demeure gratuit et sans publicité. Bonnes parties !
 • +1 Premium: 17 living themes in one optional purchase, which also supports my work
 
 Everything else stays free, with no ads. Have fun!
+```
+
+## Nouveautés de la 1.2 / What's New
+
+```
+• +1 arrive sur iPad : jusqu’à 8 équipes en grandes zones
+• Tournez votre iPhone ou votre iPad : tous les écrans s’adaptent au format paysage
+• Nouveau thème Viking dans +1 Premium : un drakkar dans le fjord, la foudre et les runes au toucher. Si vous avez déjà +1 Premium, il est à vous
+
+Tout le reste demeure gratuit et sans publicité. Bonnes parties !
+```
+
+```
+• +1 comes to iPad, with up to 8 teams in large areas
+• Turn your iPhone or iPad: every screen now adapts to landscape
+• New Viking theme in +1 Premium: a longship in the fjord, with lightning and runes under your finger. If you already have +1 Premium, it’s yours
+
+Everything else stays free, with no ads. Have fun!
+```
+
+## Notes de validation de la 1.2 / Review notes
+
+```
+No account or sign-in is required. The app works offline.
+
+New in 1.2: iPad support, landscape orientation on iPhone and iPad, and one more animated theme ("Viking") in the existing non-consumable In-App Purchase "+1 Premium" (com.wip06.plus1.premium). The purchase now unlocks 18 animated themes. No new product. All scoring features remain free.
+
+How to find the purchase: open Settings (gear on the home screen), then tap any locked theme under "Premium". The purchase screen shows a preview, the price and a "Restore purchases" button. "Restore purchases" is also available in Settings.
 ```
 
 ## Notes de validation de la 1.1 / Review notes
@@ -222,7 +252,7 @@ Rien d'autre : pas de compte, pas de publicité, pas de mesure d'audience, pas d
 D'après la page d'Apple (https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications), à confirmer au moment de l'envoi car App Store Connect indique les tailles demandées :
 
 - iPhone, emplacement « iPhone avec Dynamic Island (écran moyen) » (iPhone de 6,1 et 6,3 pouces) : 1206 × 2622 px (ou 1179 × 2556), portrait. Au moins 1, jusqu'à 10. App Store Connect a refusé le format 6,9" (1320 × 2868) dans cet emplacement.
-- iPad : aucune capture à fournir pour la 1.0, l'app n'est pas déclarée compatible iPad (`supportsTablet: false` dans `app.json`). Elle reste installable sur iPad en mode iPhone. Si on l'active un jour : iPad 13 pouces, 2064 × 2752 ou 2048 × 2732 px, portrait.
+- iPad (depuis la 1.2, `supportsTablet: true`) : iPad 13 pouces, 2064 × 2752 px, portrait. Voir « Captures iPad » plus bas.
 - Formats PNG ou JPEG, sans transparence.
 
 Les 7 images prêtes à l'envoi sont dans `screenshots/fr/` (localisation Français) et `screenshots/en/` (English U.S.), à 1206 × 2622 px, sans transparence. Ordre d'affichage, à respecter (les 3 premières comptent le plus) :
@@ -236,3 +266,14 @@ Les 7 images prêtes à l'envoi sont dans `screenshots/fr/` (localisation Franç
 7. `7-themes.png` : les 4 thèmes gratuits, « Quatre thèmes au choix » / « Four themes to choose from »
 
 Elles ont été composées à partir de captures du simulateur iPhone 17 (heure 9:41, batterie pleine), avec les 4 thèmes gratuits uniquement : aucun thème premium n'y figure puisque la 1.0 n'en propose pas. À refaire si l'interface change beaucoup.
+
+### Captures iPad
+
+Les 6 images prêtes à l'envoi sont dans `screenshots/fr/ipad/` et `screenshots/en/ipad/`, à 2064 × 2752 px, sans transparence, pour l'emplacement « iPad 13 pouces ». Elles ont été composées à partir de captures du simulateur iPad Pro 11 pouces. Ordre d'affichage :
+
+1. `1-game.png` : partie à 6 équipes, « Comptez les points de tous vos jeux » / « Keep score for all your games »
+2. `2-rounds.png` : feuille de manches, « La feuille de manches, sans papier » / « The score sheet, without the paper »
+3. `3-landscape.png` : deux iPad couchés, « Debout ou couché, l'écran s'adapte » / « Portrait or landscape, the screen adapts »
+4. `4-dice.png` : 8 dés, « Lancez vos dés » / « Roll the dice »
+5. `5-premium.png` : thème Viking, « Des thèmes qui prennent vie » / « Themes that come alive ». La mention « +1 Premium (achat facultatif) » doit rester : Apple demande de signaler sur les captures ce qui est payant
+6. `6-timer.png` : minuteur avec équipes, « Un minuteur pour chaque tour » / « A timer for every turn »

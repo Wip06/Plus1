@@ -1,3 +1,4 @@
+import { useIsFocused } from 'expo-router';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -26,10 +27,13 @@ export function TimerPanel({ counter, compact }: { counter: TimerCounter; compac
   const countdown = useCountdown();
   const mine = countdown.counterId === counter.id;
 
+  const focused = useIsFocused();
+
   useEffect(() => {
     // Ouvrir un autre minuteur remplace celui en cours ; revenir sur le même le retrouve.
-    if (!mine) loadCountdown(counter);
-  }, [mine, counter]);
+    // Seul l'écran affiché s'en charge : deux minuteurs empilés se le reprendraient sans fin.
+    if (focused && !mine) loadCountdown(counter);
+  }, [focused, mine, counter]);
 
   const total = mine ? countdown.total : counter.durationMinutes * 60;
   const remaining = mine ? countdown.remaining : total;
